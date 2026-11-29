@@ -69,6 +69,23 @@ table {
   margin: 25px 0;
 }
 
+:is(h1, h2, h3, h4, h5, h6):has(+ p) {
+  margin-bottom: 8px;
+}
+
+:is(h1, h2, h3, h4, h5, h6) + p {
+  margin-top: 8px;
+}
+
+/* Keep the normal gap when the list intro contains an explicit break. */
+p:not(:has(br)):has(+ ul) {
+  margin-bottom: 8px;
+}
+
+p:not(:has(br)) + ul {
+  margin-top: 8px;
+}
+
 a {
   color: var(--accent);
 }
