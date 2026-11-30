@@ -104,7 +104,7 @@ Nvidia, AMD, and Intel GPUs, as well as CPUs are compatible for the most-part. R
 
 [https://github.com/Niko1221/Strata](https://github.com/Niko1221/Strata)
 
-Inference engine for running Mixture of Experts (MoE) architecture models more efficiently. Designed to save resources by keeping unused experts out of memory and streaming them from the disk when they are needed. This way, you can run larger models on hardware with minimal resources.
+The inference engine for those who need a little extra help making big things fit. Specifically for certain Mixture of Experts (MoE) architecture models. Designed to save resources by keeping unused experts out of memory and streaming them from the disk when they are needed. This way, you can run larger models on hardware with minimal resources.
 Supports only specific MoE model architectures and hardware.
 
 ## Ollama
