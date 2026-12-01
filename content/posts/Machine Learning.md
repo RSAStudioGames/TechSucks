@@ -21,11 +21,11 @@ Text generation models are language models that use machine learning with the ta
 Some well known text generation models include the GPT series (ChatGPT models), Llama, Qwen, and DeepSeek models.
 
 ## Image Generation Models 
-Image generation models are machine learning models that synthesize images. There are text-to-image and image-to-image models that, respectively, generate image from a written description and from reference image(s). Most image generation models use diffusion in which the model takes random noise (think something like TV static) and refines it over a series of steps to turn it into the final requested image. </br>
+Image generation models are machine learning models that synthesize images. There are text-to-image and image-to-image models that, respectively, generate image from a written description and from reference image(s). Most image generation models use diffusion in which the model takes random noise (think something like TV static) and refines it over a series of steps to turn it into the final requested image by slowly "cleaning up" the noise that doesn't belong. </br>
 Some well know image generation models include MidJourney, DALL-E, StableDiffusion, and Qwen Image models.
 
 ## Computer Vision Models
-WIP - Using ML to describe an image in text.
+Computer vision models allow for the machine to see things. CV is quite complex as it's been around before the transformers architecture that enabled powerful machine learning models such as ChatGPT and Claude to be so effective, and as such, there is quite a lot to explain. For the sake of simplicity, we'll focus on Vision Transformers (ViT) models. These use the transformers architecture to analyze images by splitting them into a grid of smaller sections. The model turns each section into a list of numbers and keeps track of where it's from in the image. It then uses the attention process to determine which sections are useful for understanding the overall image, effectively the same way a human pays attention to specific key points to determine what an object may be. In the case of an apple, both the model and a human would pick out key details such as the color red, a circular shape, a stem, etc. The model can then pass this information to a text generation model which it uses to write a caption describing the image in text.
 
 ## Multi-Modal Models
 WIP - True multimodal models, how larger providers (like chatgpt) do pseudo-multimodal by combining different pipelines together, etc...
