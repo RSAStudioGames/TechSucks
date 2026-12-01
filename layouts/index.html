@@ -7,65 +7,99 @@
 
   <hr />
 
-  <h2>Recent Posts</h2>
+  {{ $contentType := default "posts" (strings.TrimSpace (.Site.Params.contentTypeName | default "")) }}
+  {{ $posts := where .Site.RegularPages "Type" $contentType }}
+  {{ $library := slice }}
+  {{ range $posts }}
+    {{ $title := partial "home-post-title.html" . }}
+    {{ $library = $library | append (dict "url" .RelPermalink "title" $title "sortTitle" (lower $title)) }}
+  {{ end }}
+  {{ $alphabetical := sort $library "sortTitle" }}
+  {{ $uncategorized := $alphabetical }}
 
-  <div class="posts">
-    {{ $isntDefault := not (or (eq (trim $.Site.Params.contentTypeName " ") "posts") (eq (trim $.Site.Params.contentTypeName " ") "")) }}
-    {{ $contentTypeName := cond $isntDefault (string $.Site.Params.contentTypeName) "posts" }}
+  {{/* Use the post slugs and category names from the sidebar. */}}
+  {{ $categories := slice
+    (dict "name" "Systems" "slugs" (slice "servermaxxing" "server-building" "personal-sovereign-cloud"))
+    (dict "name" "Software" "slugs" (slice "guide-to-debloating-windows" "directory-opus-review"))
+    (dict "name" "\"Intelligence\"" "slugs" (slice "machine-learning" "llm-benchmarks"))
+    (dict "name" "Miscellaneous" "slugs" (slice "sailing-the-high-seas" "managing-your-digital-privacy" "random-stuff"))
+  }}
 
-    {{ $PageContext := . }}
-    {{ if .IsHome }}
-      {{ $PageContext = .Site }}
-    {{ end }}
-    {{ $paginator := .Paginate (where $PageContext.RegularPages "Type" $contentTypeName) }}
+  <div class="home-posts">
+    <div class="home-posts-layout">
+      <section class="home-library" aria-labelledby="home-library-heading">
+        <h2 id="home-library-heading">Library</h2>
+        <fieldset class="home-library-sort" aria-labelledby="home-library-heading">
+          <label>
+            <input type="radio" name="library-order" value="categories" checked>
+            Categories
+          </label>
+          <label>
+            <input type="radio" name="library-order" value="alphabetical">
+            Alphabetical
+          </label>
+        </fieldset>
 
-    {{ range $paginator.Pages }}
-      <article class="post on-list">
-        <h2 class="post-title">
-          <a href="{{ .Permalink }}">{{ .Title | markdownify }}</a>
-        </h2>
-
-        <div class="post-meta">
-          {{- if .Date -}}
-            <time class="post-date">
-              {{- partial "post-date" . -}}
-            </time>
-          {{- end -}}
-          {{- with .Params.Author -}}
-            <span class="post-author">{{ . }}</span>
-          {{- end -}}
-        </div>
-
-        {{ if .Params.tags }}
-          <span class="post-tags">
-            {{ range .Params.tags }}
-            #<a href="{{ (urlize (printf "tags/%s/" . )) | absLangURL }}">
-              {{- . -}}
-            </a>&nbsp;
+        <div class="home-library-categories">
+          {{ range $categories }}
+            {{ $urls := slice }}
+            {{ range .slugs }}
+              {{ $urls = $urls | append (printf "posts/%s/" . | relLangURL) }}
             {{ end }}
-          </span>
-        {{ end }}
-
-        {{ partial "cover.html" . }}
-
-        <div class="post-content">
-          {{ if .Params.showFullContent }}
-            {{ .Content }}
-          {{ else if .Description }}
-            <p>{{ .Description | markdownify }}</p>
-          {{ else }}
-            {{ .Summary }}
+            {{ $group := where $alphabetical "url" "in" $urls }}
+            {{ if $group }}
+              <h3 class="sidebar-header">{{ .name }}</h3>
+              {{ template "home-library-list" $group }}
+              {{ $uncategorized = where $uncategorized "url" "not in" $urls }}
+            {{ end }}
+          {{ end }}
+          {{ with $uncategorized }}
+            <h3 class="sidebar-header">Uncategorized</h3>
+            {{ template "home-library-list" . }}
           {{ end }}
         </div>
 
-        {{ if not .Params.showFullContent }}
-          <div>
-            <a class="read-more button inline" href="{{ .RelPermalink }}">[{{ $.Site.Params.ReadMore }}]</a>
-          </div>
-        {{ end }}
-      </article>
-    {{ end }}
+        <div class="home-library-alphabetical">
+          {{ template "home-library-list" $alphabetical }}
+        </div>
+      </section>
 
-    {{ partial "pagination.html" . }}
+      <section class="home-recent" aria-labelledby="home-recent-heading">
+        <h2 id="home-recent-heading">Recent Posts</h2>
+        <div class="home-recent-layout">
+          <section aria-labelledby="home-created-heading">
+            <h3 id="home-created-heading" class="sidebar-header">Recently Created</h3>
+            {{ template "home-recent-list" (dict "posts" ($posts.ByDate.Reverse.Limit 15) "updated" false) }}
+          </section>
+          <section aria-labelledby="home-updated-heading">
+            <h3 id="home-updated-heading" class="sidebar-header">Recently Updated</h3>
+            {{ template "home-recent-list" (dict "posts" ($posts.ByLastmod.Reverse.Limit 15) "updated" true) }}
+          </section>
+        </div>
+      </section>
+    </div>
   </div>
+{{ end }}
+
+{{ define "home-library-list" }}
+  <ul class="home-post-list" role="list">
+    {{ range . }}
+      <li><a href="{{ .url }}">{{ .title | markdownify }}</a></li>
+    {{ end }}
+  </ul>
+{{ end }}
+
+{{ define "home-recent-list" }}
+  <ul class="home-post-list" role="list">
+    {{ range .posts }}
+      {{ $date := cond $.updated .Lastmod .Date }}
+      <li>
+        <a href="{{ .RelPermalink }}">{{ partial "home-post-title.html" . | markdownify }}</a>
+        {{ if not $date.IsZero }}
+          {{ $format := .Params.dateFormat | default .Site.Params.dateFormat | default "2006-01-02" }}
+          <time class="post-meta post-date" datetime="{{ $date.Format "2006-01-02T15:04:05Z07:00" }}">{{ $date | time.Format $format }}</time>
+        {{ end }}
+      </li>
+    {{ end }}
+  </ul>
 {{ end }}

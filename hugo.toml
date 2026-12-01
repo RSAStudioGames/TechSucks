@@ -2,6 +2,7 @@ baseURL = 'https://techsucks.org/'
 locale = 'en-us'
 title = 'TechSucks'
 theme = 'terminal'
+enableGitInfo = true
 
 pagination.pagerSize = 5
 

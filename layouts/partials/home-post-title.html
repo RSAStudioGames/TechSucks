@@ -1,0 +1,7 @@
+{{- $title := strings.TrimSpace .Title -}}
+{{- if not $title -}}
+  {{- with .File -}}
+    {{- $title = .ContentBaseName -}}
+  {{- end -}}
+{{- end -}}
+{{- return $title -}}
