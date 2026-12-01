@@ -105,11 +105,11 @@ Moving on from Nvidia's Pascal generation, you start to see significant performa
 
 One big reason for this big performance boost is because of the introduction of [tensor cores](https://www.nvidia.com/en-us/data-center/tensor-cores/); dedicated parts of the GPU die designed specifically to process [tensor](https://en.wikipedia.org/wiki/Tensor) operations. Volta uses first generation tensor cores; the shape of the tensors are also different than the following generations, leading to [lack of support](https://github.com/Dao-AILab/flash-attention/issues/148) with [Flash Attention](https://github.com/Dao-AILab/flash-attention) and other tools/features which require it.
 
-Subsequent generations of tensor cores would increase GPU performance significantly for AI workloads. Since the Radeon Instinct cards directly competing against Nvidia's Volta GPUs had no tensor core equivalent, they tended to have slower performance in AI use cases.
-</br>
+Subsequent generations of tensor cores would increase GPU performance significantly for AI workloads. Since the Radeon Instinct cards directly competing against Nvidia's Volta GPUs had no tensor core equivalent, they tended to have slower performance in AI use cases. </br>
 
 {{< img src="/images/hc34-nvidia-nvswitch-nvlink-generations.jpg" width="600" alt="hc34-nvidia-nvswitch-nvlink-generations" >}}
-With the introduction of the Tesla P100, came the first generation of [NVLink](https://www.nvidia.com/en-us/data-center/nvlink/). This was created to address the bandwidth bottleneck of [PCIe](https://en.wikipedia.org/wiki/PCI_Express) in [HPC](https://en.wikipedia.org/wiki/High-performance_computing) and AI/ML workloads. NVLink is a high-speed GPU-to-GPU link that provides significantly faster communication with lower latency compared to traditional PCIe connections. Each NVLink acts similarly to PCI lanes, so as later generations added more links, the overall bandwidth increased with it.
+With the introduction of the Tesla P100, came the first generation of [NVLink](https://www.nvidia.com/en-us/data-center/nvlink/). This was created to address the bandwidth bottleneck of [PCIe](https://en.wikipedia.org/wiki/PCI_Express) in [HPC](https://en.wikipedia.org/wiki/High-performance_computing) and AI/ML workloads. NVLink is a high-speed GPU-to-GPU link that provides significantly faster communication with lower latency compared to traditional PCIe connections. Each NVLink acts similarly to PCI lanes, so as later generations added more links, the overall bandwidth increased with it. </br>
+This new type of hardware interconnect also introduced a new GPU socket type called "SXM" which stands for **S**erver PCI E**x**press **M**odule. This is an ideal system for datacenters because this enables increased compute-density without sacrificing on cooling. The cooling system (air or liquid coolers) still has easy access to the GPU die. Without needing PCIe busses on one end and SMI/NVLink access on the other end, SXM is able to pack NVLink interconnections directly into the socket so additional cables/bridges are not needed. SXM's clearest advantage is the increased GPU-to-GPU bandwidth in the same rack space which makes it ideal for AI/ML operations.
 
 With PCIe, if one GPU needed to access the memory of another, the data would have to travel from the first GPU, through the PCIe bus to the CPU and RAM, then back through the PCIe bus to the second GPU. NVLink bypasses this bottleneck with a dedicated link allowing direct GPU-to-GPU communication. While PCIe 3.0 x16 offers only 16GB/s (and PCIe 5.0 x16 maxes out at 64GB/s), NVLink provides significantly higher bandwidth, starting at 160GB/s for first-gen and reaching up to 1.8TB/s aggregate bidirectional with 5th-gen. Real-world performance differs slightly and primarily depends on the GPU you're using, the amount of GPUs, and a few other factors that I don't feel like expanding on yet...
 
@@ -142,7 +142,7 @@ This setup will give you 4x V100s with 16GB of VRAM each on the SXM socket. You 
 
 It's tough to custom build an SXM NVLink GPU server because NVLink boards are not something you can just plug and play into *any* system, your options are limited to custom-built chinese PCBs or from official datacenter server suppliers. It's possible to do so, but very difficult, and usually more expensive, to obtain the right parts, and you definitely won't receive any official support. Sure, you can also go to ebay and get some custom-built NVLink PCBs for SXM sockets, but you will not get the same performance as just going for an existing platform. These systems use custom NVLink fabrics to link the GPUs together so your speeds will vary depending on what the board is using.
 
-I don't recommend the T180/T181 systems as they use OCP power (external 12V power) which means you either need to find an [Open Compute Project](https://www.rittal.com/it-solutions/fileadmin/user_upload/dri1707001en.pdf) server rack which supports this kind of power delivery system or you can some normal server power supplies, a [breakout board](https://www.wizardofwire.com/wp-content/uploads/2020/03/2950-2-scaled.jpg), and (possibly multiple depending on wattage) [server power supplies](https://techmikeny.com/cdn/shop/files/q_fb5a28af-fda6-4954-8d68-c63e0e1a2d35.jpg) to get them working. However, the T180/T181 systems are relatively cheap as several sellers on ebay have a fairly large surplus of them. Dell C4140/C4130 systems tend to be a lot more rare, and for that reason, they are more expensive. Even for a barebones system you are probably gonna see listings around ~$3500+. I lucked out and got two fully kitted out C4140s with 4x V100s and 96GB of RAM for $1800 each. {{< linebreak >}}
+I don't recommend the T180/T181 systems as they use OCP power (external 12V power) which means you either need to find an [Open Compute Project](https://www.rittal.com/it-solutions/fileadmin/user_upload/dri1707001en.pdf) server rack which supports this kind of power delivery system or you can some normal server power supplies, a [breakout board](https://www.wizardofwire.com/wp-content/uploads/2020/03/2950-2-scaled.jpg), and (possibly multiple depending on wattage) [server power supplies](https://techmikeny.com/cdn/shop/files/q_fb5a28af-fda6-4954-8d68-c63e0e1a2d35.jpg) to get them working. However, the T180/T181 systems are relatively cheap as several sellers on ebay have a fairly large surplus of them. Dell C4140/C4130 systems tend to be a lot more rare, and for that reason, they are more expensive. Even for a barebones system you are probably gonna see listings around ~$3500+. I lucked out and got two fully kitted out C4140s with 4x V100s and 96GB of RAM for $1800 each. </br>
 The Dell C4140/C4130 systems both require C19 plugs and 20 AMP power. Do not try to push 20 AMPs of power through a 15 AMP cable. It's both a fire hazard and an easy way to make an expensive paperweight. Their NVLink boards are also hard to find and expensive to buy if you need one.
 
 If you want to go cheaper, you could use SXM2 P100s instead of V100s, but I wouldn't recommend it as V100s are only about double the price (~$45 vs ~$100) than the P100 while being significantly faster. Be aware that you cannot NVLink different GPU architectures together. I cover what NVLink & NVSwitch do in a bit more detail in [/machine-learning](/machine-learning).
@@ -167,15 +167,15 @@ Recommended Options:
 | **CPU** | Xeon Gold 6132 | ~$12 | [Ebay](https://www.ebay.com/itm/205863176097) [Ebay](https://www.ebay.com/itm/167596966105) |
 
 
--   12x8GB DDR4-2133 RDIMMs - ~$120 {{< linebreak >}}
+-   12x8GB DDR4-2133 RDIMMs - ~$120 </br>
     (Update 1/1/26 - Due to [OpenAI purchasing 40% of the world's available RAM chips](https://www.tomshardware.com/pc-components/dram/openais-stargate-project-to-consume-up-to-40-percent-of-global-dram-output-inks-deal-with-samsung-and-sk-hynix-to-the-tune-of-up-to-900-000-wafers-per-month) for their CrapGPT LLM, prices are likely much higher now.)
     You want at least 6 DIMMs per CPU to fully utilize all your memory channels and maximize memory bandwidth. Not entirely necessary, but helps if you're offloading to CPU & RAM.
--   You can choose whatever storage you want. I highly recommend SSDs. Your models will load significantly faster this way. {{< linebreak >}}
+-   You can choose whatever storage you want. I highly recommend SSDs. Your models will load significantly faster this way. </br>
     Note: The Dell C4140/4130 doesn't have any drive bays so you need a Dell BOSS-S1 card so you can use M.2 drives. You could alternatively get a PCIe SSD.
--   40GB Infiniband NIC - ~$15 {{< linebreak >}}
-    100GB Infiniband NIC - ~$90  
+-   40GB Infiniband NIC - ~$15 </br>
+    100GB Infiniband NIC - ~$90 </br>
     Don't mix and match NICs (unless you want to, I'm not your mother). You will be limited to the speed of the slowest NIC during distributed inference.
--   Dell C4140/C4130 SXM2 Socket Board (If needed) - ~$800 {{< linebreak >}}
+-   Dell C4140/C4130 SXM2 Socket Board (If needed) - ~$800 </br>
     There are multiple models of this NVLink board. You want to get the one with the 8x PCIe connectors that you can hook up to your server motherboard as this increases your GPU memory bandwidth. You want 852X8 for the C4140 (older NVLink boards for the C4130 are compatible too at the cost of performance, how much performance decrease, I cant say as I have not tested). HRGXG, 096PWG, and 0CTHR are missing the addition up/down-lane PCIe connectors that hook into the motherboard.
 
 Below: 8x SFF-8654 x8 connectors on the motherboard which are connected to the NVLink board.
@@ -183,12 +183,12 @@ Below: 8x SFF-8654 x8 connectors on the motherboard which are connected to the N
 {{< img-row img1="/images/852x8.webp" img2="/images/hrgxg-pic.webp" mw="600" >}}
 
 ### Powering Your System
-The Gigabyte T180-G20 and T181-G20 both require an (OCP) OpenComputeProject v1.0 rack and some power distribution busbars. The T180/T181 are a bit wider than traditional racks so you may need to modify your rack setup. {{< linebreak >}}
-The other way of powering them is not ideal, but it's another option that doesn't require an expensive rack can't use for most other systems easily. {{< linebreak >}}
-[1200w HP Server PSU](https://www.ebay.com/sch/i.html?_nkw=1200w+hp+server+psu) {{< linebreak >}}
-[1100w Dell Server PSU](https://www.ebay.com/sch/i.html?_nkw=1100w+dell+server+psu) {{< linebreak >}}
-You may be able to find them on ebay here. [Dell PSU Breakout Board](https://www.ebay.com/sch/i.html?_nkw=dell+server+power+supply+breakout+board) / [HP PSU Breakout Board](https://www.ebay.com/sch/i.html?_nkw=hp+server+power+supply+breakout+board) {{< linebreak >}}
-[HP PSU Breakout Board - Direct Link](https://www.parallelminer.com/product/breakout-board-adapter-compatible-with-hp-1200-watt-dps-1200fb/) - This is what you're looking for. Get some 14 AWG wire and a very small flathead screwdriver. You'll then have to solder some higher gauge wires to each of the three busbar connectors. It takes a bit of work, but you'll have to figure this out for yourself. Here's a useful wire size [calculator](https://www.wirebarn.com/Wire-Size-Calculator-_ep_41.html) if you decide to take this path. Make sure you know the pinouts of whatever PSU or system you're working with or you'll be in for a nasty surprise. {{< linebreak >}}
+The Gigabyte T180-G20 and T181-G20 both require an (OCP) OpenComputeProject v1.0 rack and some power distribution busbars. The T180/T181 are a bit wider than traditional racks so you may need to modify your rack setup. </br>
+The other way of powering them is not ideal, but it's another option that doesn't require an expensive rack can't use for most other systems easily. </br>
+[1200w HP Server PSU](https://www.ebay.com/sch/i.html?_nkw=1200w+hp+server+psu) </br>
+[1100w Dell Server PSU](https://www.ebay.com/sch/i.html?_nkw=1100w+dell+server+psu) </br>
+You may be able to find them on ebay here. [Dell PSU Breakout Board](https://www.ebay.com/sch/i.html?_nkw=dell+server+power+supply+breakout+board) / [HP PSU Breakout Board](https://www.ebay.com/sch/i.html?_nkw=hp+server+power+supply+breakout+board) </br>
+[HP PSU Breakout Board - Direct Link](https://www.parallelminer.com/product/breakout-board-adapter-compatible-with-hp-1200-watt-dps-1200fb/) - This is what you're looking for. Get some 14 AWG wire and a very small flathead screwdriver. You'll then have to solder some higher gauge wires to each of the three busbar connectors. It takes a bit of work, but you'll have to figure this out for yourself. Here's a useful wire size [calculator](https://www.wirebarn.com/Wire-Size-Calculator-_ep_41.html) if you decide to take this path. Make sure you know the pinouts of whatever PSU or system you're working with or you'll be in for a nasty surprise. </br>
 [OCP Pinout](https://www.opencompute.org/documents/ocp-open-rack-v3-power-output-connector-rev2-0-pdf) - Here's the pinout for you to get started with.
 
 {{< alert type="warning" >}}
@@ -196,23 +196,23 @@ Be aware, if you're on a 15 amp breaker, which you most likely are if you live i
 {{< /alert >}}
 
 {{< img src="/images/psubreakoutboard1.webp" width="600" alt="psubreakoutboard1" >}}
-I have not done the breakout board method myself as I went with Dell C4140s and the expensive nightmare (likely will be easier for you) of getting 240v 20 amp L6-20R outlets installed. I went with L6-20R outlets over 5-20Rs as they have a unique design so normal appliances wouldn't be accidentally plugged into them as they are 240 volt. I also thought they looked cooler. I then got these [L6-20P to C19](https://www.amazon.com/dp/B0CLPHG543) adapter cables from StarTech, because they have a good reputation and quality products, to plug into my servers. The cable is rated for 250V and 20 amps so you won't have to worry about any fire hazards if you're using them correctly. {{< linebreak >}}
+I have not done the breakout board method myself as I went with Dell C4140s and the expensive nightmare (likely will be easier for you) of getting 240v 20 amp L6-20R outlets installed. I went with L6-20R outlets over 5-20Rs as they have a unique design so normal appliances wouldn't be accidentally plugged into them as they are 240 volt. I also thought they looked cooler. I then got these [L6-20P to C19](https://www.amazon.com/dp/B0CLPHG543) adapter cables from StarTech, because they have a good reputation and quality products, to plug into my servers. The cable is rated for 250V and 20 amps so you won't have to worry about any fire hazards if you're using them correctly. </br>
 A quick rule of thumb is that if your PSU takes more than 1200W, you're probably going to need a 240V 20 amp breaker to properly power it so you don't risk tripping the breaker or potentially damaging your hardware.
 
 ### Storage
-T180/T181 both have slots for 4x 2.5" drives and 2x expansion slots that could also hold PCIe SSDs. I would recommend using the 2.5" drive bays for storage and keeping the PCIe slots for Infiniband NICs if you plan on scaling with multiple nodes. {{< linebreak >}}
-I highly recommend using SSDs for a system like this. The faster your read speed, the faster you can load models. If you plan on doing AI training, then go for SSDs. You only really need one, but I'd put in two and mirror them for redundancy in case something goes wrong with one. Not sure if the T180 or T181 have built-in raid functionality though as I have not personally tried them out. {{< linebreak >}}
-As for the C4140/C4130, there aren't any drive bays and instead need to use either a PCIe SSD or the Dell Boss card to hold up to 2x M.2 SSDs. I put them in raid 1 using the built-in raid functionality. Unless you get high capacity SSDs, which I didn't, I'd recommend using either an external USB SSD you can plug into the server for additional storage. I used a combo of a USB SSD and a local file server to hold my AI models. I had a few headaches when loading from the file server over ethernet as it was slower than USB 3.0 transfer speeds, and would occasionally have some issues in loading causing me to have to reload the model taking nearly 10 - 15 minutes for a single 70B model to load. On the USB SSD, it was closer to about 1 - 2 minutes. {{< linebreak >}}
+T180/T181 both have slots for 4x 2.5" drives and 2x expansion slots that could also hold PCIe SSDs. I would recommend using the 2.5" drive bays for storage and keeping the PCIe slots for Infiniband NICs if you plan on scaling with multiple nodes. </br>
+I highly recommend using SSDs for a system like this. The faster your read speed, the faster you can load models. If you plan on doing AI training, then go for SSDs. You only really need one, but I'd put in two and mirror them for redundancy in case something goes wrong with one. Not sure if the T180 or T181 have built-in raid functionality though as I have not personally tried them out. </br>
+As for the C4140/C4130, there aren't any drive bays and instead need to use either a PCIe SSD or the Dell Boss card to hold up to 2x M.2 SSDs. I put them in raid 1 using the built-in raid functionality. Unless you get high capacity SSDs, which I didn't, I'd recommend using either an external USB SSD you can plug into the server for additional storage. I used a combo of a USB SSD and a local file server to hold my AI models. I had a few headaches when loading from the file server over ethernet as it was slower than USB 3.0 transfer speeds, and would occasionally have some issues in loading causing me to have to reload the model taking nearly 10 - 15 minutes for a single 70B model to load. On the USB SSD, it was closer to about 1 - 2 minutes. </br>
 For either the Dell or Gigabyte systems, you're going to have plenty of left-over PCI lanes should you go with an NVME SSD.
 
 ## System Setup
-Alright, Linux all the way. I highly recommend using some flavor of Linux for this, I personally went with Ubuntu server 24.04 LTS as it's simple to use and I'm familiar with Debian-based distributions. You do not want to use Windows as SXM datacenter GPU drivers are not supported on Windows, and even if they were, you would be wasting a fair bit of performance just by running Windows in the first place. You will get much better performance using Linux. Don't use a GUI if you can avoid it, but if you're doing this project, you probably already know that. {{< linebreak >}}
+Alright, Linux all the way. I highly recommend using some flavor of Linux for this, I personally went with Ubuntu server 24.04 LTS as it's simple to use and I'm familiar with Debian-based distributions. You do not want to use Windows as SXM datacenter GPU drivers are not supported on Windows, and even if they were, you would be wasting a fair bit of performance just by running Windows in the first place. You will get much better performance using Linux. Don't use a GUI if you can avoid it, but if you're doing this project, you probably already know that. </br>
 Use the Nvidia driver [documentation](https://docs.nvidia.com/datacenter/tesla/driver-installation-guide/index.html) to install the V100 drivers onto your chosen Linux distro or refer to my [/Server GPU Driver Installation](/server-gpu-driver-installation) page.
 
 {{< img src="/images/nvidiasmi-hugin.png" width="600" alt="nvidiasmi-hugin" >}}
-Once installed, I recommend dropping the power limit to each GPU to 200W. You'll lose close to ~10% of your max performance, but its worth saving 400W if you're going to be running this 24/7. In my case, I only turn on the system when I need it so I left mine at 300W. Be aware that the V100s each idle at around 50W so you'll be using around 250W at any given moment just by having the server on. {{< linebreak >}}
-Check the topology of the GPUs using `nvidia-smi topo -m` to make sure NVLink is correctly working. {{< linebreak >}}
-Yours should look something like this (ignore the NIC): {{< linebreak >}}
+Once installed, I recommend dropping the power limit to each GPU to 200W. You'll lose close to ~10% of your max performance, but its worth saving 400W if you're going to be running this 24/7. In my case, I only turn on the system when I need it so I left mine at 300W. Be aware that the V100s each idle at around 50W so you'll be using around 250W at any given moment just by having the server on. </br>
+Check the topology of the GPUs using `nvidia-smi topo -m` to make sure NVLink is correctly working. </br>
+Yours should look something like this (ignore the NIC): </br>
 {{< img src="/images/nvidia-topo.png" width="600" alt="nvidia-topo" >}}
 
 It's recommended to configure your NUMA nodes to squeeze out any extra performance you can out of your system. I don't know how to do that so have fun figuring it out...
@@ -224,10 +224,10 @@ It's recommended to configure your NUMA nodes to squeeze out any extra performan
 
 Make sure you are set to UEFI, and NOT BIOS mode. You'll get significantly faster boot times and better performance and hardware support overall.
 
-You can enable and disable GPUs using the following commands. I'd recommend disabling ones you aren't using to save power. {{< linebreak >}}
-(## = GPU ID from `lspci | grep NVIDIA` or `nvidia-smi`): {{< linebreak >}}
-Disable: `sudo nvidia-smi -i 0000:##:00.0 -pm 0` {{< linebreak >}}
-Enable: `sudo nvidia-smi drain -p 0000:##:00.0 -m 1` (use `-m 0`)
+You can enable and disable GPUs using the following commands. I'd recommend disabling ones you aren't using to save power. </br>
+(## = GPU ID from `lspci | grep NVIDIA` or `nvidia-smi`): </br>
+Disable: `sudo nvidia-smi -i 0000:##:00.0 -pm 0` </br>
+Enable: `sudo nvidia-smi drain -p 0000:##:00.0 -m 1`
 
 ## Additional Considerations
 
@@ -244,42 +244,42 @@ You have SXM2 versions of the A100 available with 40GB of VRAM. These are for au
 	- GGUF - Q6 K L
 	- Text Generation Web UI (llama.cpp)
 	- Context Length: 32,768
-	- ~19 tokens/s to generate ~1500 tokens
+	- ~19 tokens/s to generate ~1500 tokens (empty cache)
 	- ~12GB VRAM free
 - [Qwen 3 32B](https://huggingface.co/bartowski/Qwen_Qwen3-32B-GGUF/blob/main/Qwen_Qwen3-32B-Q6_K_L.gguf) (SPECULATIVE DECODING)
 	- GGUF - Q6 K L
 	- Speculative decoding used - Draft Model: [Qwen 3 0.6B](https://huggingface.co/bartowski/Qwen_Qwen3-0.6B-GGUF/blob/main/Qwen_Qwen3-0.6B-Q6_K_L.gguf) GGUF Q6 K L
 	- Text Generation Web UI (llama.cpp)
 	- Context Length: 32,768
-	- ~16.5 tokens/s to generate ~1500 tokens
+	- ~16.5 tokens/s to generate ~1500 tokens (empty cache)
 	- ~3.5GB VRAM free
 	- With speculative decoding enabled, inference seems to have slowed by ~2 tokens/s overall. Generally, it should be faster, but I haven't used this feature enough to narrow down on why. Draft acceptance rate was ~0.5. I did load the draft model on all 4 GPUs, so that could potentially be why it was slowing down. I'll test it again later when I get a chance to get a definitive answer.
 - [Qwen 3 30B-A3B](https://huggingface.co/bartowski/Qwen_Qwen3-30B-A3B-GGUF/blob/main/Qwen_Qwen3-30B-A3B-Q6_K_L.gguf)
 	- GGUF - Q6 K L
 	- Text Generation Web UI (llama.cpp)
 	- Context Length: 32,768
-	- ~30 tokens/s to generate ~1500 tokens
+	- ~30 tokens/s to generate ~1500 tokens (empty cache)
 	- ~26.5GB VRAM free
-	- This is an MoE model with only 3B active parameters which is why it is significantly faster than Qwen 3 32B.
+	- This is an MoE model with only 3B active parameters which is why it is significantly faster than Qwen 3 32B, a dense model.
 - [Qwen 3.6 35B-A3B](https://huggingface.co/bartowski/Qwen_Qwen3.6-35B-A3B-GGUF)
 	- GGUF - Q6 K L
 	- Text Generation Web UI (llama.cpp)
 	- Context Length: 65,565
-	- ~32 token/s to generate ~1500 tokens (empty context)
-	- ~18 token/s to generate ~1500 tokens (15K context)
+	- ~32 token/s to generate ~1500 tokens (empty cache)
+	- ~18 token/s to generate ~1500 tokens (15K cache)
 	- ~30GB VRAM free
 	- MoE model with only 3B active parameters.
 - [DeepSeek R1 Distil Qwen 32B](https://huggingface.co/bartowski/DeepSeek-R1-Distill-Qwen-32B-GGUF/blob/main/DeepSeek-R1-Distill-Qwen-32B-Q5_K_M.gguf)
 	- GGUF - Q5 K M
 	- Text Generation Web UI (llama.cpp)
 	- Context Length: 32,768
-	- ~18 tokens/s to generate ~1500 tokens
+	- ~18 tokens/s to generate ~1500 tokens (empty cache)
 	- ~25GB VRAM free
 - [Qwen 3 Next 80B-A3B](https://huggingface.co/mradermacher/Qwen3-Next-80B-A3B-Instruct-i1-GGUF)
 	- GGUF - Q4 K M
 	- Text Generation Web UI (llama.cpp)
 	- Context Length: 32,768
-	- ~27 tokens/s to generate ~1500 tokens
+	- ~27 tokens/s to generate ~1500 tokens (empty cache)
 	- ~15.6GB VRAM free
 	- This is an MoE model with only 3B active parameters. MoE tends to run faster on lower memory bandwidth models than dense models would.
 	- This 80B model produced much higher quality outputs than its ~30B counterparts which is expected. However, it did it at much higher speeds than a dense model could achieve despite being larger (than Qwen 32B).
@@ -287,7 +287,7 @@ You have SXM2 versions of the A100 available with 40GB of VRAM. These are for au
 	- GGUF - iQ4 K M
 	- Text Generation Web UI (llama.cpp)
 	- Context Length: 32,768
-	- ~11.5 tokens/s to generate ~1500 tokens
+	- ~11.5 tokens/s to generate ~1500 tokens (empty cache)
 	- <1GB VRAM free
 	- Another MoE model. REAP 50 has halved the total parameter count of the original MiniMax M2.1 model down to ~116B from ~230B.
 	- I was only able to offload about 47 layers to the GPUs of the total 63. It needs about 74GB of VRAM to offload entirely.
@@ -295,25 +295,26 @@ You have SXM2 versions of the A100 available with 40GB of VRAM. These are for au
 	- GGUF - iQ5 K M
 	- Text Generation Web UI (llama.cpp)
 	- Context Length: 32,768
-	- ~14 tokens/s to generate ~1500 tokens
+	- ~14 tokens/s to generate ~1500 tokens (empty cache)
 	- ~4GB VRAM free
 
 ## Scaling
+If a model you want to run won't fit in a single server's memory, you can split it accross multiple servers. The extra memory can give you options for larger models or a bigger context cache. How fast it will run depends in part on how quickly the servers can exchange data, so don't cheap out on your NIC.
+
 This isn’t for the faint of heart. You want to know what you’re doing before starting as it’s not a simple process. Be comfortable with general Linux usage, CLI navigation, installing GPU drivers, setting up an inference engine that supports distributed inference like vLLM or Aphrodite Engine, installing NIC and GPU Direct RDMA drivers, and ideally have some basic Docker experience.
 
 If you're looking to scale across multiple nodes, you're gonna want to get a Mellanox NIC. Something like a 40GbE, or preferably, a 100GbE NIC. 40GbE NICs are hella cheap, about $15 - $20 used, whereas a 100GbE NIC will go for about $70+ used. You only have PCIe 3.0 so unfortunately, you can't get faster NICs. 40GbE uses QSFP+, and 100GbE uses QSFP28 DAC (direct attach copper), but both also support fiber. Fiber optic be cheaper for longer cable lengths should you need that. Avoid 40GbE if possible as it will cause noticeable bottlenecks.
 If you want to hook up more than three nodes together, you'll need an Infiniband switch or additional NICs. A 40GbE Infiniband switch will range from ~$50 to ~$200. For a 100GbE switch, a quick search shows them starting around ~$450 and rising quickly from there.
 
 Refer to [this gist](https://gist.github.com/1duo/666d749ac7bf24ac4cc4f67984756edf) as a starting point for installing GPU Direct RDMA drivers for your Mellanox NIC. Unfortunately, the links going to the Mellanox domain are dead in that gist.
-Here are some more reference links to get you started. {{< linebreak >}}
-Official InfiniBand driver download [link](https://network.nvidia.com/products/infiniband-drivers/linux/mlnx_ofed/). {{< linebreak >}}
-Official GPU Direct RDMA driver install [documentation](https://docs.nvidia.com/networking/display/gpudirectrdmav18/installing+gpudirect+rdma). {{< linebreak >}}
+Here are some more reference links to get you started. </br>
+Official InfiniBand driver download [link](https://network.nvidia.com/products/infiniband-drivers/linux/mlnx_ofed/). </br>
+Official GPU Direct RDMA driver install [documentation](https://docs.nvidia.com/networking/display/gpudirectrdmav18/installing+gpudirect+rdma). </br>
 
 Your inference backend needs to support [distributed inference](https://huggingface.co/docs/accelerate/en/usage_guides/distributed_inference), so do your research beforehand. [vLLM](https://docs.vllm.ai/en/latest/serving/distributed_serving.html) and [Aphrodite Engine](https://aphrodite.pygmalion.chat/usage/distributed/) are both viable options. I'd recommend Aphrodite Engine over vLLM as it's nicer for non-professional use-cases.
 It's highly recommended to use the Docker version of vLLM or Aphrodite Engine to ensure that your node installations are are exactly the same. If your install environment is not the same on each node, you will very likely run into some annoying problems.
 
-You can read up on starting distributed inference with vLLM or Aphrodite Engine here. [AE](https://aphrodite.pygmalion.chat/usage/distributed/) [vLLM](https://docs.vllm.ai/en/v0.8.1/serving/distributed_serving.html)
-{{< linebreak >}}
+You can read up on starting distributed inference with vLLM or Aphrodite Engine here. [AE](https://aphrodite.pygmalion.chat/usage/distributed/) [vLLM](https://docs.vllm.ai/en/v0.8.1/serving/distributed_serving.html) </br>
 Aphrodite Engine is a fork of vLLM with a consumer focus. Both platforms are very similar overall.
 
 Few helpful points:
@@ -325,29 +326,29 @@ Few helpful points:
 
 ## V100-based Alternative Systems
 
-- Inspur NF5288M5 (on ebay for ~$6.5K) {{< linebreak >}}
-  Skylake {{< linebreak >}}
-  C19 plug - 20 amp power {{< linebreak >}}
-  8x V100 32GB SXM2 {{< linebreak >}}
-  2U rackmount {{< linebreak >}}
-- Nvidia DGX Station (on ebay for ~$10K-15K) {{< linebreak >}}
-  Broadwell {{< linebreak >}}
-  C19 plug - 20 amp power {{< linebreak >}}
-  4x V100 32GB PCIe {{< linebreak >}}
-  Water-cooled tower case {{< linebreak >}}
+- Inspur NF5288M5 (on ebay for ~$6.5K) </br>
+  Skylake </br>
+  C19 plug - 20 amp power </br>
+  8x V100 32GB SXM2 </br>
+  2U rackmount </br>
+- Nvidia DGX Station (on ebay for ~$10K-15K) </br>
+  Broadwell </br>
+  C19 plug - 20 amp power </br>
+  4x V100 32GB PCIe </br>
+  Water-cooled tower case </br>
 {{< img src="/images/nvidia-dgx-a100-ampere-gpu-powered-system.webp" width="600" alt="nvidia-dgx-a100-ampere-gpu-powered-system" >}}
-- Nvidia DGX-2 (on ebay for ~$20K) {{< linebreak >}}
-  2x Platinum 8168 (Skylake) {{< linebreak >}}
-  1.5TB DDR4 RAM {{< linebreak >}}
-  16x V100 32GB SXM2 {{< linebreak >}}
-  C19 plug - 20 amp power {{< linebreak >}}
-  10U rackmount {{< linebreak >}}
+- Nvidia DGX-2 (on ebay for ~$20K) </br>
+  2x Platinum 8168 (Skylake) </br>
+  1.5TB DDR4 RAM </br>
+  16x V100 32GB SXM2 </br>
+  C19 plug - 20 amp power </br>
+  10U rackmount </br>
 {{< img src="/images/dgx-2-1.webp" width="600" alt="dgx-2" >}}
 
-Next up: Custom SXM socket builds (not pre-built systems) to take advantage of cheap SXM GPUs. {{< linebreak >}}
-[AOM-SXMV Board](https://www.renewtech.com/supermicro-aom-sxmv.html) {{< linebreak >}}
-SFF-8612 (Oculink) connectors from mobo PCIe to AOM-SXMV board (seen a few forum threads across the net about AOM-SXMV but can't find anywhere to buy it) {{< linebreak >}}
-Custom SXM socket to PCIe adapter PCBs: [https://www.fiverr.com/jkb521/sell-sxm5-to-pcie](https://www.fiverr.com/jkb521/sell-sxm5-to-pcie) (custom PCB to use SXM5 GPU on PCIe) {{< linebreak >}}
+Next up: Custom SXM socket builds (not pre-built systems) to take advantage of cheap SXM GPUs. </br>
+[AOM-SXMV Board](https://www.renewtech.com/supermicro-aom-sxmv.html) </br>
+SFF-8612 (Oculink) connectors from mobo PCIe to AOM-SXMV board (seen a few forum threads across the net about AOM-SXMV but can't find anywhere to buy it) </br>
+Custom SXM socket to PCIe adapter PCBs: [https://www.fiverr.com/jkb521/sell-sxm5-to-pcie](https://www.fiverr.com/jkb521/sell-sxm5-to-pcie) (custom PCB to use SXM5 GPU on PCIe) </br>
 Dual SXM2 NVLink board with PCIe cards that connect to it using MCIO x4 cables
 
 {{< img-row img1="/images/s-l1601.webp" img2="/images/s-l1600.webp" img3="/images/s-l1602.webp" mw="400" >}}
@@ -355,101 +356,113 @@ Dual SXM2 NVLink board with PCIe cards that connect to it using MCIO x4 cables
 ---
 
 # Toaster Oven
-This is a triple Mi100 build that gets you 96GB of VRAM with the potential to upgrade that further when using a tower case if you have extra expansion slots available. Pair that with an xGMI bridge and you're golden.
+This is a triple Mi100 build that gets you 96GB of VRAM with the potential to upgrade that further when using a tower case if you have extra expansion slots available. If you have 2 or 4 cards, you can pair that with an xGMI bridge to get better performance at longer context windows. (xGMI is like Nvidia's NVLink/SMI)
 {{< img src="/images/rocm-toaster.webp" width="600" alt="My Server" >}}
 
 ## Hardware
 
 ### Systems
 
-Dell R7425/R7525 {{< linebreak >}}
+Dell R7425/R7525 </br>
 For a similar price, the Dell R7425 or R7525 can be an alternative to this build. They both fit 3x dual slot GPUs and have dual SP3 sockets. The biggest problem is finding one for a decent price. A good price would be around ~$3,500 with CPUs and RAM, NOT barebones.
 
-What I Built: {{< linebreak >}}
-3x MI100, 1x Epyc 9334, 64GB DDR5 ECC, SuperMicro tower case, 4x 10TB HDDs, 2x 2TB SATA SSDs, 1x 240GB boot SATA SSD {{< linebreak >}}
-Originally was looking for X supermicro case on ebay, found one for about 2.2K barebones. Then I found an AI server with the exact same case, 4x 1080tis, 256gb ddr4, and a broadwell 24(?) core Xeon for about $1700 (thats what you get for pricing things so ridiculously, newegg) and snapped that thing up instantly. Repurposed the existing hardware and put in my stuff. Few janky fixes because the GPUs take up all the space to put in the USB 2.0 header (mobo doesnt have 2.0 header, only 3.0 so I had to get an adapter which doesnt even fit...)
+What I Built: </br>
+3x MI100, 1x Epyc 9334, 64GB DDR5 ECC, SuperMicro tower case, 4x 10TB HDDs, 2x 2TB SATA SSDs, 1x 240GB boot SATA SSD </br>
+Don't load models from hard drives if you value your time. </br>
+Originally was looking for X supermicro case on ebay, found one for about 2.2K barebones. Then I found an older AI server with the exact same case, 4x 1080tis, 256gb ddr4, and a broadwell 24 core Xeon for about $1700 (thats what you get for pricing things so ridiculously, newegg) and snapped that thing up instantly. Repurposed the existing hardware and put my build into the case. Few janky fixes because the GPUs take up all the space to plug in the USB 2.0 header. The motherboard doesnt have USB 2.0 header, only 3.0, so I had to get an adapter which doesnt even fit with the video cards in the way >:( </br>
+You will need to get some additional rear fan kits if you replicate my build. The GPUs are passively cooled and the fans inside the case are not enough to keep the GPUs cool, even when idle.
 
 {{< img src="/images/mi100.webp" width="600" alt="mi100" >}}
 
 Components:
 - AMD EPYC 9334 (~$500)
 - SuperMicro H13SSL-N Motherboard (~$900)
-- 64GB DDR5 ECC PC5-4800 (~$250
-- 3x Radeon Instinct Mi100 32GB PCIe (~$1100/ea)
+- 64GB DDR5 ECC PC5-4800 (~$250)
+- 3x Radeon Instinct Mi100 32GB PCIe (~$1100/ea) (They're going for ~$950 on ebay as of 12/2027)
 - SuperMicro CSE-747 (~$1000)
-- 2x SuperMicro [Rear Fan Kits](https://store.supermicro.com/us_en/mcp-320-00046-0n-kit.html) (~$50/ea) {{< linebreak >}}
+- 2x SuperMicro [Rear Fan Kits](https://store.supermicro.com/us_en/mcp-320-00046-0n-kit.html) (~$50/ea) </br>
 This is to cool the GPUs as the internal fans are not enough to cool passively-cooled GPUs.
 
 ## Hardware
 
-I recommend getting a motherboard with 4 PCIe slots instead. MI100s are 2x slots wide so make sure the motherboard can accomodate 4. This way, you can use the AMD Infinity Fabric Link to increase their memory bandwidth and decrease total communication hops. This will speed up inference a ton. An Infinity Fabric Link is basically AMD's version of an NVLink bridge. The Infinity Fabric Link is also quite hard to find and expensive because it was never sold as a standalone product, but instead was sold with the servers themselves.
+I recommend getting a motherboard with 4 PCIe slots instead. MI100s are 2x slots wide so make sure the motherboard can accomodate 4. This way, you can use the AMD Infinity Fabric Link to increase their memory bandwidth and decrease total communication hops. This will speed up inference a ton. An Infinity Fabric Link is basically AMD's version of an NVLink bridge. The Infinity Fabric Link is also quite hard to find and expensive because it was never sold as a standalone product, but instead includes with the full servers themselves sold by AMD or other hyperscalers.
 
 {{< alert type="info" >}}
-The Infinity Fabric Link (the 4-GPU link) requires 4x MI100s to function. It will NOT work with three GPUs or fewer!
+The Infinity Fabric Link (4-GPU link) requires 4x MI100s to function. It will NOT work with three or fewer GPUs!
 {{< /alert >}}
 
 ## Software
 
+You will likely need to install the ROCm drivers to get better results. It worked out of the box for me after installing Ubuntu 26.04 Server. Very nice experience having things just work for once without needing to do hours of research. The AMD ecosystem has really matured in the past few years.
+
+EXL3 is not supported on GFX908 (MI100). Most of the models I've tried have been GGUFs through Llama.cpp. They should give you the least hassle and great performance. I have used EXL2 models before, but those were with significantly older models and I wouldn't recommend going down that path with the great performance of the Llama.cpp environment and all the optimizations newer models have added.
+
+As of fact-checking some stuff for this page, I found [this](https://github.com/btbtyler09/vllm-gfx908) </br>
+It looks to be an optimized version of vLLM for the MI100. I have not used vLLM, but it certainly does look worth a try.
+
+{{< collapsible "Outdated Information | (Click to expand)" >}}
 You're gonna have to install [ROCm](https://rocm.docs.amd.com/en/latest/) on this thing since it uses AMD GPUs. Check out [/Server GPU Driver Installation](/server-gpu-driver-installation) which includes the link to the ROCm documentation.
 
 You need the ROCm SDK to run inference models. Meta package - `rocm-hip-sdk`
 
-[Flash Attention](https://github.com/Dao-AILab/flash-attention#installation-and-features) does work, but needs to be manually built. {{< linebreak >}}
-Clone the repo, then `cd` into the downloaded folder. {{< linebreak >}}
-Next, `nano setup.py` then edit line **200** (the line # may have changed since I wrote this so you'll have to check). {{< linebreak >}}
+[Flash Attention](https://github.com/Dao-AILab/flash-attention#installation-and-features) does work, but needs to be manually built. </br>
+Clone the repo, then `cd` into the downloaded folder. </br>
+Next, `nano setup.py` then edit line **200** (the line # may have changed since I wrote this so you'll have to check). </br>
 Add `gfx908` to `allowed_archs =` which allows Flash Attention to build on the Mi100 like this:
 {{< code python >}}
 def validate_and_update_archs(archs):
     # List of allowed architectures
     allowed_archs = ["native", "gfx90a", "gfx950", "gfx942", "gfx908"]
 {{< /code >}}
-Then run `python setup.py install` {{< linebreak >}}
-Expect to wait a few hours for it to install. I'd do it overnight or let it run in the background in its own multiplexer window. {{< linebreak >}}
-??? {{< linebreak >}}
-Profit {{< linebreak >}}
+Then run `python setup.py install` </br>
+Expect to wait a few hours for it to install. I'd do it overnight or let it run in the background in its own multiplexer window. </br>
+??? </br>
+Profit </br>
 
-I was not able to get Aphrodite Engine running on this system with ROCm. It is supported, but my system has given me so many headaches when trying to install it that I just stuck to using Text Gen Web UI.
+I was not able to get Aphrodite Engine running on this system with ROCm. It is supported, but my system has given me so many headaches when trying to install it that I just stuck to using Text Gen Web UI. </br>
 
-[https://github.com/oobabooga/text-generation-webui](https://github.com/oobabooga/text-generation-webui) {{< linebreak >}}
-Easy to use and works reliably on ROCm. {{< linebreak >}}
-After cloning the repo, `cd` into the install folder then `nano one_click.py` {{< linebreak >}}
-Remove the comments from lines **14**, **15**, and **16** and change the target (line **16**) to the MI100 like so: {{< linebreak >}}
+[https://github.com/oobabooga/text-generation-webui](https://github.com/oobabooga/text-generation-webui) </br>
+Easy to use and works reliably on ROCm. </br>
+After cloning the repo, `cd` into the install folder then `nano one_click.py` </br>
+Remove the comments from lines **14**, **15**, and **16** and change the target (line **16**) to the MI100 like so: </br>
 {{< code python >}}
 os.environ["ROCM_PATH"] = '/opt/rocm'
 os.environ["HSA_OVERRIDE_GFX_VERSION"] = '10.3.0'
 os.environ["HCC_AMDGPU_TARGET"] = 'gfx908'
 {{< /code >}}
-{{< linebreak >}}
-EXL3 is not supported. I found the best performance on EXL2 models. Compilation of llama.cpp for Text Gen Web UI didn't want to work for me. It is supported, but I never bothered installing it because EXL2 gave me great performance and had a wide availability of models. GPTQ does work, EXL2 still has the best performance in my testing. GGUF models will work if you compile llama.cpp from source for ROCm, specifically, gfx908 (MI100) cards. I was too lazy to do that though at the time and this was my first real AI build so I didn't have as much experience as I do now with both AI-related stuff and Linux itself.
+</br>
+I found the best performance on EXL2 models. Compilation of llama.cpp for Text Gen Web UI didn't want to work for me. It is supported, but I never bothered installing it because EXL2 gave me great performance and had a wide availability of models. GPTQ does work, EXL2 still has the best performance in my testing. GGUF models will work if you compile llama.cpp from source for ROCm, specifically, gfx908 (MI100) cards. I was too lazy to do that though at the time and this was my first real AI build so I didn't have as much experience as I do now with both AI-related stuff and Linux itself.
 
-As of fact-checking some stuff for this page, I found [this](https://github.com/btbtyler09/vllm-gfx908) {{< linebreak >}}
-It looks to be optimized version of vLLM for the MI100. I have not used vLLM, but it certainly does look worth a try.
+{{< /collapsible >}}
 
 ## Benchmarks
 - [Mistral Large 2407 123B](https://huggingface.co/turboderp/Mistral-Large-Instruct-2407-123B-exl2/tree/4.0bpw)
 	- EXL2 4BPW
 	- Text Generation Web UI (ExLlamav2_HF)
 	- Context Length: 32,768
-	- ~4 tokens/s to generate ~1500 tokens
+	- ~4 tokens/s to generate ~1500 tokens (empty cache)
+		- This is averaged out. It starts at closer to 8t/s and very quickly drops off to 4t/s and holds there until around 20K context used in which it starts slowly tapering down to about 3 tokens per second.
 	- ~18GB VRAM free
-	- Low inference speeds from low memory bandwidth accross the three GPUs when loading large models. I don't have an Infinity Fabric Link
-- [Behemoth V2.2 123B](https://huggingface.co/BigHuggyD/TheDrummer_Behemoth-123B-v2.2_exl2_4.0bpw_h6)
-	- EXL2 4BPW
-	- Text Generation Web UI (ExLlamav2_HF)
-	- Context Length: 32,768
-	- ~4 tokens/s to generate ~1500 tokens
-	- ~17GB VRAM free
+	- Low inference speeds from low memory bandwidth accross the three GPUs when loading large models. I don't have an Infinity Fabric Link so the speeds drop off very quickly after usings a minimal amount of context due to the cache having to be processed across multiple GPUs and transferred through the PCI bus which is limited by the bus speed and GPU memory bandwidth.
+- [GLM 4.7 355B](https://huggingface.co/bartowski/zai-org_GLM-4.7-GGUF)
+	- GGUF Q2_K_L
+	- Text Generation Web UI (Llama.cpp)
+	- ~15 tokens/s to generate ~1500 tokens
+		- ~8 tokens/s at around 12,000 tokens in cache
+	- Context Length: 65,536 (at Q8 cache)
+	- ~6GB RAM free (All VRAM used)
+	- Since this is an MoE model, I'm able to get significantly higher speeds than Mistral Large could provide due to that being a dense model.
 - More to come...
 
-As you can see from the average speed of 4 tokens/sec, the memory bandwidth is the primary limitation here. My motherboard is not able to add a 4th card (easily) so I can't use the infinity fabric bridge (which requires 4 cards) to boost the bandwidth. I did not think to test MoE models at the time, but those would be ideal in situations where your inter-GPU communication is limited by PCIe. If it was a small model that could fit on a single card the speeds would be significantly higher, but take that same model and split it over multiple cards (without the GPU bridge) and your speeds would drop. The more context used, the further those speeds would drop. With empty context, I would get 6-8 tokens per second and it quickly drops from there.
+As you can see from the average speed of 4 tokens/sec on Mistral Large, the memory bandwidth is the primary limitation. My motherboard is not able to add a 4th card (easily) so I can't use the infinity fabric bridge (which requires 4 cards) to boost the bandwidth. I did not think to test MoE models at the time, but those would be ideal in situations where your inter-GPU communication is limited by PCIe. If it was a small model that could fit on a single card the speeds would be significantly higher, but take that same model and split it over multiple cards (without the GPU bridge) and your speeds would drop. The more context used, the further those speeds would drop.
 
 ---
 
 # Miqumaxx Box
 
-So you don't want to deal with the volatile GPU market, running out of power on a PSU, needing multiple PSUs, getting 20 amp power installed, need a ton of loud jet-engine fans, raising your house's average temperature, or running out of PCI lanes, then this is for you. {{< linebreak >}}
-Miqumaxxing is all about stacking DDR5 RAM to run inference on CPUs. (Sucks for you if you're trying this in 2026) {{< linebreak >}}
-Dual Epyc Genoa w/ DDR5-4800 {{< linebreak >}}
+So you don't want to deal with the volatile GPU market, running out of power on a PSU, needing multiple PSUs, getting 20 amp power installed, need a ton of loud jet-engine fans, raising your house's average temperature, or running out of PCI lanes, then this is for you. </br>
+Miqumaxxing is all about stacking DDR5 RAM to run inference on CPUs. (Sucks for you if you're trying this in 2026) </br>
+Dual Epyc Genoa w/ DDR5-4800 </br>
 920GB/s memory bandwidth
 
 ## Hardware
@@ -469,7 +482,7 @@ You want to get the fastest RAM that your CPU can support. The faster your RAM, 
 ## Software
 Make sure you are set to UEFI, and NOT BIOS mode. You'll get significantly faster boot times and better performance and hardware support overall. {{< linebreak >}}
 You want to run Linux to squeeze out every last bit of performance out of this. {{< linebreak >}}
-Dense models will be much slower than MoE models. MoE models will be your friend, and luckily, some of the best open source models available are MoE and can run on this build. (DeepSeek R1/V3, Kimi K2, GLM 4.7, MiniMax M2.1, etc) {{< linebreak >}}
+Dense models will be much slower than MoE models. MoE models will be your friend, and luckily, some of the best open source models available are MoE and can run on this build. (DeepSeek R1/V3, Kimi K2, GLM 4.7, MiniMax M2.1, etc) </br>
 Disable [Transparent Hugepages](https://bbs.archlinux.org/viewtopic.php?pid=2110357#p2110357) for increased stability with AI inference. If you're curious about how THP works in more details, check out this great [post](https://alexandrnikitin.github.io/blog/transparent-hugepages-measuring-the-performance-impact/). {{< linebreak >}}
 Make sure the xGMI is set to full speed (x4) in the bios. (xGMI is AMD's Infinity Fabric)
 
