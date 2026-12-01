@@ -215,7 +215,9 @@ Check the topology of the GPUs using `nvidia-smi topo -m` to make sure NVLink is
 Yours should look something like this (ignore the NIC): </br>
 {{< img src="/images/nvidia-topo.png" width="600" alt="nvidia-topo" >}}
 
-It's recommended to configure your NUMA nodes to squeeze out any extra performance you can out of your system. I don't know how to do that so have fun figuring it out...
+It's recommended to configure your NUMA nodes to squeeze out any extra performance you can out of your system. I don't know how to do that so have fun figuring it out... </br>
+
+Speaking of squeezing out extra performance... A new open-source version of the Nvidia kernel for rust has been released going by the name of [nvdriver](https://github.com/QuixiAI/nvdriver). It claims to be a drop-in replacement for the nvidia proprietary kernel while removing a lot of the artificial restrictions Nvidia imposed on their hardware. For V100 cards, it unlocks HBM2 memory clocks by 26.2% and a lot of other helpful additions. It has support for Maxwell through Rubin architecture cards. The time of AI-developed reimplmentations of software is here and I'm so glad this is backfiring on all the companies that keep restricting us from using the hardware we ***own*** the way we want to use it.
 
 ## Software
 
