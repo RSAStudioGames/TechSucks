@@ -1,5 +1,6 @@
 {{- $lang := .Get "lang" | default (.Get 0) | default "bash" -}}
-{{- $content := transform.Highlight (trim .Inner "\n\r") $lang "style=monokai,noClasses=false" -}}
+{{- $isBash := in (slice "bash" "sh" "ksh" "zsh" "shell") (lower $lang) -}}
+{{- $content := transform.Highlight (trim .Inner "\n\r") $lang "noClasses=false" -}}
 
 <div class="aesthetic-container">
     <div class="aesthetic-header">
@@ -7,10 +8,15 @@
         <span class="aesthetic-dot yellow"></span>
         <span class="aesthetic-dot green"></span>
     </div>
-    <div class="aesthetic-code-box">
+    <div class="aesthetic-code-box"{{ if $isBash }} data-bash-highlight{{ end }}>
         {{ $content }}
     </div>
 </div>
+
+{{- if $isBash }}
+    {{- $script := resources.Get "js/bash-highlight.js" | js.Build (dict "minify" hugo.IsProduction) | fingerprint }}
+    <script type="module" src="{{ $script.RelPermalink }}" integrity="{{ $script.Data.Integrity }}"></script>
+{{- end }}
 
 <style>
     .aesthetic-container {

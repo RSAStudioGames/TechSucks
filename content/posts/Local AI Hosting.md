@@ -50,9 +50,9 @@ If you want to keep the server running in the background without needing to crea
 
 You can find the full list of requirements in `textgen/requirements/full/`
 
-Connect to the web UI on `http://<YOUR-DEVICE-IP>:7860`
+Connect to the web UI on `http://<YOUR-DEVICE-IP>:7860`.
 
-### 2. Adding Models
+### 2. Adding & Loading Models
 Download models your chosen backend supports to `textgen/user_data/models/`. Choose one that meets your needs and hardware requirements. </br>
 Inkling 2 Mini Q4KM needs about 17GB of memory just to fit the model.
 
@@ -70,3 +70,11 @@ hf download hf://unsloth/Inkling-2-Mini-GGUF/Inkling-2-Mini-UD-Q4_K_M.gguf
 {{< /code >}}
 
 Navigate to the `Model` tab in the web UI, click the refresh icon, check the dropdown for the model you want to run, then click `Load`.
+
+Once loaded, you can navigate to the `Chat` tab and start using your locally run model.
+
+### Additional Info
+The default port for the web UI is `7860`.
+
+Your API port is `5000`. It supports a standard OpenAI/Anthropic compatible API. </br>
+If you need to change the API port, you can do so using the `--api-port ####` flag. 

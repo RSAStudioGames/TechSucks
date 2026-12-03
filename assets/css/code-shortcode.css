@@ -1,0 +1,52 @@
+.aesthetic-code-box {
+    --code-text: #f8f8f2;
+    --code-comment: #b1a0ae;
+    --code-keyword: #f4a5d3;
+    --code-name: #8fe388;
+    --code-attribute: #81d4fa;
+    --code-string: #ffd580;
+    --code-number: #cab8ff;
+    --code-variable: #adc7ff;
+    --code-error: #ff9b9b;
+}
+
+.aesthetic-code-box .chroma code,
+.aesthetic-code-box .chroma code :is(.n, .nx, .p) {
+    color: var(--code-text);
+}
+
+/* Comments and line annotations. */
+.aesthetic-code-box .chroma code :is(.c, .ch, .cm, .c1, .cs, .cp, .cpf, .gu, .bash-comment) {
+    color: var(--code-comment);
+}
+
+/* Keywords, operators, and markup tags. */
+.aesthetic-code-box .chroma code :is(.k, .kd, .kn, .kp, .kr, .kt, .o, .ow, .or, .nt, .bash-keyword) {
+    color: var(--code-keyword);
+}
+
+/* Functions, types, and built-in names. */
+.aesthetic-code-box .chroma code :is(.nb, .bp, .nc, .nd, .ne, .nf, .fm, .nn, .gi, .bash-command) {
+    color: var(--code-name);
+}
+
+.aesthetic-code-box .chroma code :is(.na, .ni, .nl, .py, .bash-option) {
+    color: var(--code-attribute);
+}
+
+/* String forms, including escape sequences, regular expressions, and dates. */
+.aesthetic-code-box .chroma code :is(.ld, .s, .sa, .sb, .sc, .dl, .sd, .s2, .se, .sh, .si, .sx, .sr, .s1, .ss, .bash-string) {
+    color: var(--code-string);
+}
+
+.aesthetic-code-box .chroma code :is(.kc, .no, .l, .m, .mb, .mf, .mh, .mi, .il, .mo) {
+    color: var(--code-number);
+}
+
+.aesthetic-code-box .chroma code :is(.nv, .vc, .vg, .vi, .vm, .bash-variable) {
+    color: var(--code-variable);
+}
+
+.aesthetic-code-box .chroma code :is(.err, .gd, .gr, .gt) {
+    color: var(--code-error);
+}
