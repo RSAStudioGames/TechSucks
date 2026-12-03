@@ -99,7 +99,7 @@ Here are a few different AI tools I've found that are (relatively) simple to use
 
 Text Generation Web UI, often referred to as *Oobabooga* or *Text Gen Web UI* is a relatively simple and straightforward way to run most LLMs. Has support for Llama.cpp, Exllama, Tensor-RT, and a few other backends. </br>
 Nvidia, AMD, and Intel GPUs, as well as CPUs are compatible for the most-part. Runs on linux, windows, and mac. </br>
-Setup [guide](http://localhost:1313/posts/local-ai-hosting/#text-gen-web-ui).
+Setup [guide](https://techsucks.org/posts/local-ai-hosting/#text-gen-web-ui).
 
 ## Strata
 
