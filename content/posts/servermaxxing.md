@@ -200,20 +200,19 @@ I have not done the breakout board method myself as I went with Dell C4140s and 
 A quick rule of thumb is that if your PSU takes more than 1200W, you're probably going to need a 240V 20 amp breaker to properly power it so you don't risk tripping the breaker or potentially damaging your hardware.
 
 ### Storage
-T180/T181 both have slots for 4x 2.5" drives and 2x expansion slots that could also hold PCIe SSDs. I would recommend using the 2.5" drive bays for storage and keeping the PCIe slots for Infiniband NICs if you plan on scaling with multiple nodes. </br>
-I highly recommend using SSDs for a system like this. The faster your read speed, the faster you can load models. If you plan on doing AI training, then go for SSDs. You only really need one, but I'd put in two and mirror them for redundancy in case something goes wrong with one. Not sure if the T180 or T181 have built-in raid functionality though as I have not personally tried them out. </br>
-As for the C4140/C4130, there aren't any drive bays and instead need to use either a PCIe SSD or the Dell Boss card to hold up to 2x M.2 SSDs. I put them in raid 1 using the built-in raid functionality. Unless you get high capacity SSDs, which I didn't, I'd recommend using either an external USB SSD you can plug into the server for additional storage. I used a combo of a USB SSD and a local file server to hold my AI models. I had a few headaches when loading from the file server over ethernet as it was slower than USB 3.0 transfer speeds, and would occasionally have some issues in loading causing me to have to reload the model taking nearly 10 - 15 minutes for a single 70B model to load. On the USB SSD, it was closer to about 1 - 2 minutes. </br>
-For either the Dell or Gigabyte systems, you're going to have plenty of left-over PCI lanes should you go with an NVME SSD.
+T180/T181 both have slots for 4x 2.5" drives and 2x expansion slots that could also hold PCIe SSDs. I would recommend using the 2.5" drive bays for storage and keeping the PCIe slots for Infiniband NICs if you plan on scaling with multiple nodes.
+
+As for the C4140/C4130, there aren't any drive bays and instead need to use either a PCIe SSD or the Dell Boss card to hold up to 2x M.2 SSDs. I put them in raid 1 using the built-in raid functionality. Unless you get high capacity SSDs, which I didn't, I'd recommend using either an external USB SSD you can plug into the server for additional storage. 
+
+With my C4140s, I initially started by using a local file server to hold my AI models on HDDs, which was clearly optimistic thinking of my incredibly cheap younger-self. I had many headaches when loading from the file server over ethernet as it was very slow and would occasionally have transfer issues while loading causing me to have to reload the entire model a second time, with each load taking nearly 10 - 15 minutes for a single 70B model. Soon after, I picked up a USB SSD and the load speeds for larger models (>100GB) dropped closer to 1 - 2 minutes.
+
+I highly recommend using SSDs for a system like this. The faster your read speed, the faster you can load models. If you plan on doing AI training, then you definitely want SSDs. You only really need one, but I'd put in two and mirror them for redundancy in case something goes wrong with one. I don't think I need to mention that losing your training progress is a massive, massive, massive pain. Not sure if the T180 or T181 have built-in raid functionality though as I have not personally tried them out.
+
+For both the Dell and Gigabyte systems, you'll have plenty of left-over PCI lanes to support an NVME SSD if that's the path you decide to take.
 
 ## System Setup
 Alright, Linux all the way. I highly recommend using some flavor of Linux for this, I personally went with Ubuntu server 24.04 LTS as it's simple to use and I'm familiar with Debian-based distributions. You do not want to use Windows as SXM datacenter GPU drivers are not supported on Windows, and even if they were, you would be wasting a fair bit of performance just by running Windows in the first place. You will get much better performance using Linux. Don't use a GUI if you can avoid it, but if you're doing this project, you probably already know that. </br>
 Use the Nvidia driver [documentation](https://docs.nvidia.com/datacenter/tesla/driver-installation-guide/index.html) to install the V100 drivers onto your chosen Linux distro or refer to my [/Server GPU Driver Installation](/server-gpu-driver-installation) page.
-
-{{< img src="/images/nvidiasmi-hugin.png" width="600" alt="nvidiasmi-hugin" >}}
-Once installed, I recommend dropping the power limit to each GPU to 200W. You'll lose close to ~10% of your max performance, but its worth saving 400W if you're going to be running this 24/7. In my case, I only turn on the system when I need it so I left mine at 300W. Be aware that the V100s each idle at around 50W so you'll be using around 250W at any given moment just by having the server on. </br>
-Check the topology of the GPUs using `nvidia-smi topo -m` to make sure NVLink is correctly working. </br>
-Yours should look something like this (ignore the NIC): </br>
-{{< img src="/images/nvidia-topo.png" width="600" alt="nvidia-topo" >}}
 
 It's recommended to configure your NUMA nodes to squeeze out any extra performance you can out of your system. I don't know how to do that so have fun figuring it out... </br>
 
@@ -224,19 +223,38 @@ Speaking of squeezing out extra performance... A new open-source version of the 
 - I use [Tailscale](https://tailscale.com/) to SSH into the system remotely and securely. Super simple to set up and supports most operating systems, including android and IOS devices.
 - [Text Generation Web UI](https://github.com/oobabooga/text-generation-webui) is fairly simple to get started with and will give you the least headaches, especially when compared to [Aphrodite Engine](https://aphrodite.pygmalion.chat/). AE gets better performance, but in my experience with it, I've had constant problems, primarily LLVM errors and very long model load times.
 
-Make sure you are set to UEFI, and NOT BIOS mode. You'll get significantly faster boot times and better performance and hardware support overall.
+{{< img src="/images/nvidiasmi-hugin.png" width="600" alt="nvidiasmi-hugin" >}}
+Once installed, I recommend dropping the power limit to each GPU to 200W. You'll lose close to ~10% of your max performance, but its worth saving 400W if you're going to be running this 24/7. In my case, I only turn on the system when I need it so I left mine at 300W. Be aware that the V100s each idle at around 50W meaning you'll be using around 250W at any given moment just by having the server on. </br>
 
-You can enable and disable GPUs using the following commands. I'd recommend disabling ones you aren't using to save power. </br>
-(## = GPU ID from `lspci | grep NVIDIA` or `nvidia-smi`): </br>
-Disable: `sudo nvidia-smi -i 0000:##:00.0 -pm 0` </br>
-Enable: `sudo nvidia-smi drain -p 0000:##:00.0 -m 1`
+{{< code bash >}}
+# List GPUs and their hardware ID
+lspci | grep NVIDIA
+# OR
+nvidia-smi
+
+# (Replace '##' with your GPU ID)
+# Disable GPU
+sudo nvidia-smi -i 0000:##:00.0 -pm 0
+
+# Enable GPU
+sudo nvidia-smi drain -p 0000:##:00.0 -m 1
+
+# Limit GPUs Max Power
+sudo nvidia-smi -pl 150 # 150 watt limit
+{{< /code >}}
+
+Check the topology of the GPUs using `nvidia-smi topo -m` to make sure NVLink is correctly working. </br>
+Yours should look something like this (ignore the NIC): </br>
+{{< img src="/images/nvidia-topo.png" width="600" alt="nvidia-topo" >}}
 
 ## Additional Considerations
-
 - The only real upgrade path from here is upgrading RAM, CPU, and upgrading from 16GB V100s to 32GB V100s. Besides the VRAM boost, changes in the CPU and RAM will be somewhat negligible.
 - These systems are major power hogs and costs will add up. Probably not worth the power bill.
 - Somewhat relevant link: https://smallformfactor.net/forum/threads/1000w-max-server-psu-mod-12v-external-brick.16282/
-</br>
+
+Make sure you are set to UEFI, and NOT BIOS mode. You'll get significantly faster boot times and better performance and hardware support overall.
+
+
 
 You have SXM2 versions of the A100 available with 40GB of VRAM. These are for automotive use so they are technically not supported, nor have I tried using one before. I have heard people having issues with these in their systems and SXM sockets being bricked. Personally, I would not recommend these, not only because of the risk of bricking your board, but the performance will not be much better than a V100 as these are cut-down versions of the A100, and it is also more than double the cost of a single node for only 8GB of VRAM more. Use at your own risk.
 {{< img src="/images/a100drive-ebay.webp" width="600" alt="a100drive-ebay" >}}

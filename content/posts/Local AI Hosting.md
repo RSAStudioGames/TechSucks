@@ -50,7 +50,7 @@ If you want to keep the server running in the background without needing to crea
 
 You can find the full list of requirements in `textgen/requirements/full/`
 
-Connect to the web UI on `http://<YOUR-DEVICE-IP>:7860`.
+Connect to the web UI on `http://<YOUR-DEVICE-IP>:7860` or the API on `http://<YOUR-DEVICE-IP>:5000`
 
 ### 2. Adding & Loading Models
 Download models your chosen backend supports to `textgen/user_data/models/`. Choose one that meets your needs and hardware requirements. </br>
