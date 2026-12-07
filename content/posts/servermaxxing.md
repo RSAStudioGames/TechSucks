@@ -71,10 +71,10 @@ OneAPI... well, Intel has a long way to go, but in all fairness, they only joine
 | NVIDIA       | Tesla **T**4      | Turing       | RTX 2080       |
 | NVIDIA       | Tesla **A**100    | Ampere       | RTX 3090       |
 | NVIDIA       | Tesla **L**40     | Ada Lovelace | RTX 4090       |
-| AMD          | Instinct Mi100    | CDNA 1.0     |                |
-| AMD          | Instinct Mi200    | CDNA 2.0     |                |
-| AMD          |                   | RDNA 3.0     | RX 7900 XTX    |
-| AMD          |                   | RDNA 4.0     | RX 9070 XT     |
+| AMD          | Instinct MI100    | CDNA 1.0     |                |
+| AMD          | Instinct MI210    | CDNA 2.0     |                |
+| AMD          | PRO W7900         | RDNA 3.0     | RX 7900 XTX    |
+| AMD          | AI PRO 9700       | RDNA 4.0     | RX 9070 XT     |
 ---
 </br>
 <div style="display: grid; grid-template-columns: repeat(2, 40%); justify-content: center; align-items: center; gap: 15px;">
