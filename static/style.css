@@ -71,6 +71,16 @@
     text-decoration: underline;
 }
 
+.sidebar > nav a[aria-current="page"] {
+    display: block;
+    border-inline-start: 3px solid var(--accent);
+    padding-inline-start: 0.5rem;
+}
+
+.sidebar > nav a[aria-current="page"] span {
+    font-weight: bold;
+}
+
 /* --- Table of Contents Specific Styles --- */
 #TableOfContents {
     font-size: 0.9em;

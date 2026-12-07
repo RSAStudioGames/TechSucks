@@ -22,33 +22,33 @@
   <div class="split-layout-wrapper">
     
     <aside class="sidebar">
-        <nav>
+        {{ $currentPath := strings.TrimSuffix "/" .RelPermalink }}<nav>
             <h3 class="sidebar-header">Systems</h3>
             <ul class="sidebar-list">
-                <li><a target="_self" href="/posts/servermaxxing">> <span>SERVERMAXXING</span></a></li>
-                <li><a target="_self" href="/posts/server-building">> <span>Server Building</span></a></li>
-                <li><a target="_self" href="/posts/personal-sovereign-cloud">> <span>Personal Cloud</span></a></li>
+                {{ template "sidebar-guide-link" (dict "path" "/posts/servermaxxing" "title" `SERVERMAXXING` "currentPath" $currentPath) }}
+                {{ template "sidebar-guide-link" (dict "path" "/posts/server-building" "title" `Server Building` "currentPath" $currentPath) }}
+                {{ template "sidebar-guide-link" (dict "path" "/posts/personal-sovereign-cloud" "title" `Personal Cloud` "currentPath" $currentPath) }}
             </ul>
             <hr />
             <h3 class="sidebar-header">Software</h3>
             <ul class="sidebar-list">
-                <li><a target="_self" href="/posts/guide-to-debloating-windows">> <span>Debloating Windows</span></a></li>
-                <li><a target="_self" href="/posts/directory-opus-review">> <span>Directory Opus</span></a></li>
+                {{ template "sidebar-guide-link" (dict "path" "/posts/guide-to-debloating-windows" "title" `Debloating Windows` "currentPath" $currentPath) }}
+                {{ template "sidebar-guide-link" (dict "path" "/posts/directory-opus-review" "title" `Directory Opus` "currentPath" $currentPath) }}
             </ul>
             <hr />
             <h3 class="sidebar-header">"Intelligence"</h3>
             <ul class="sidebar-list">
-                <li><a target="_self" href="/posts/machine-learning">> <span>Machine Learning</span></a></li>
-                <li><a target="_self" href="/posts/llm-benchmarks">> <span>LLM Benchmarks</span></a></li>
-                <li><a target="_self" href="/posts/local-ai-hosting/">> <span>Local AI Hosting</span></a></li>
+                {{ template "sidebar-guide-link" (dict "path" "/posts/machine-learning" "title" `Machine Learning` "currentPath" $currentPath) }}
+                {{ template "sidebar-guide-link" (dict "path" "/posts/llm-benchmarks" "title" `LLM Benchmarks` "currentPath" $currentPath) }}
+                {{ template "sidebar-guide-link" (dict "path" "/posts/local-ai-hosting/" "title" `Local AI Hosting` "currentPath" $currentPath) }}
             </ul>
             <hr />
             <h3 class="sidebar-header">Miscellaneous</h3>
             <ul class="sidebar-list">
-                <li><a target="_self" href="/posts/sailing-the-high-seas">> <span>Sailing The High Seas</span></a></li>
-                <li><a target="_self" href="/posts/managing-your-digital-privacy">> <span>Digital Privacy</span></a></li>
+                {{ template "sidebar-guide-link" (dict "path" "/posts/sailing-the-high-seas" "title" `Sailing The High Seas` "currentPath" $currentPath) }}
+                {{ template "sidebar-guide-link" (dict "path" "/posts/managing-your-digital-privacy" "title" `Digital Privacy` "currentPath" $currentPath) }}
 <!--                <li><a href="/posts/it-career-strategy">> <span>IT Career Strategy</span></a></li> -->
-                <li><a target="_self" href="/posts/random-stuff">> <span>Random Stuff</span></a></li>
+                {{ template "sidebar-guide-link" (dict "path" "/posts/random-stuff" "title" `Random Stuff` "currentPath" $currentPath) }}
             </ul>
         </nav>
 
@@ -82,3 +82,7 @@
 
 </body>
 </html>
+
+{{ define "sidebar-guide-link" -}}
+<li><a target="_self" href="{{ .path }}"{{ if eq .currentPath (strings.TrimSuffix "/" .path) }} aria-current="page"{{ end }}>> <span>{{ .title }}</span></a></li>
+{{- end }}
