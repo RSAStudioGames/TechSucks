@@ -1,0 +1,24 @@
+<script>
+  (() => {
+    const panel = document.getElementById('site-sidebar');
+    const button = document.querySelector('.sidebar-toggle');
+    const layout = panel.closest('.split-layout-wrapper');
+    const mobile = matchMedia('screen and (max-width: 600px)');
+
+    function setExpanded(expanded) {
+      if (!expanded && panel.contains(document.activeElement)) button.focus();
+      panel.inert = !expanded;
+      button.setAttribute('aria-expanded', String(expanded));
+    }
+
+    function syncViewport() {
+      button.hidden = !mobile.matches;
+      setExpanded(!mobile.matches);
+    }
+
+    syncViewport();
+    layout.setAttribute('data-mobile-sidebar', '');
+    mobile.addEventListener('change', syncViewport);
+    button.addEventListener('click', () => setExpanded(panel.inert));
+  })();
+</script>

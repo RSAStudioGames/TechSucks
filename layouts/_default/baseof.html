@@ -21,7 +21,9 @@
   <!-- START: Custom Sidebar Layout -->
   <div class="split-layout-wrapper">
     
-    <aside class="sidebar">
+    <div id="site-sidebar" class="sidebar-panel">
+      <div class="sidebar-panel-reveal">
+        <aside class="sidebar">
         {{ $currentPath := strings.TrimSuffix "/" .RelPermalink }}<nav>
             <h3 class="sidebar-header">Systems</h3>
             <ul class="sidebar-list">
@@ -63,7 +65,10 @@
         </div>
         {{ end }}
 
-    </aside>
+        </aside>
+      </div>
+    </div>
+    {{ partial "mobile-sidebar-script.html" . }}
 
     <div class="main-content-area">
         {{ block "main" . }}
