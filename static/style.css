@@ -106,6 +106,22 @@
     text-decoration: underline;
 }
 
+.post-content :is(h1, h2, h3, h4, h5, h6):target {
+    animation: section-heading-highlight 2s ease-in;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .post-content :is(h1, h2, h3, h4, h5, h6):target {
+        animation-timing-function: step-end;
+    }
+}
+
+@keyframes section-heading-highlight {
+    from {
+        background-color: color-mix(in srgb, var(--accent) 24%, transparent);
+    }
+}
+
 .home-posts {
     --home-posts-gap: clamp(0.5rem, 2vw, 1.5rem);
     overflow-wrap: anywhere;
